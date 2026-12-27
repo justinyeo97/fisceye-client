@@ -110,7 +110,9 @@ export default function AppShell() {
             <span className="orbit-label orbit-label-top">PEOPLE</span>
             <span className="orbit-label orbit-label-bottom">MARKETS</span>
             <span className="orbit-dot" />
-            <span className="orbit-center"><img src="/favicon.svg" alt="" /></span>
+            <span className="orbit-center">
+              <img src="/favicon.svg" alt="" />
+            </span>
           </div>
           <span className="hero-index" aria-hidden="true">
             01 / GLOBAL PERSPECTIVE
@@ -118,6 +120,13 @@ export default function AppShell() {
         </section>
       )}
       <main className="workspace-main">
+        {profile?.isDemo && (
+          <p className="auth-notice">
+            Read-only demo &middot; Sample rates and records. Compare hiring
+            costs and placement revenue in Reports, then select Analyze ROI
+            for an AI explanation.
+          </p>
+        )}
         <Outlet />
       </main>
       <footer className="workspace-footer">

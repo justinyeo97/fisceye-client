@@ -1,3 +1,5 @@
+import { demoSession, demoRequest } from "./demo.js";
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(
   /\/$/,
   "",
@@ -18,6 +20,12 @@ export class ApiError extends Error {
 }
 
 export async function apiRequest(path, { token, headers, ...options } = {}) {
+  if (token === demoSession.access_token) {
+    if (path !== "reports/roi/analysis" || options.method !== "POST")
+      return demoRequest(path, options.method);
+    path = "demo/roi/analysis";
+    token = undefined;
+  }
   if (!API_BASE_URL)
     throw new ApiError(
       "API is not configured. Set VITE_API_BASE_URL to your Express API base URL.",

@@ -6,13 +6,19 @@ import {
 } from "../../api/client.js";
 import { supabase } from "../../api/supabase.js";
 
+import { demoSession, demoPassword } from "../../api/demo.js";
+
 const AuthContext = createContext(null);
 
 const loadProfile = (token) =>
   apiRequest("auth/profile", { token }).then((result) => result.data);
 
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(null);
+  const [realSession, setSession] = useState(null);
+  const [demo, setDemo] = useState(
+    () => sessionStorage.getItem("fisceye-demo") === "1",
+  );
+  const session = demo ? demoSession : realSession;
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState("");
   const [profile, setProfile] = useState(null);
@@ -133,6 +139,13 @@ export function AuthProvider({ children }) {
   }
 
   async function signIn(email, password) {
+    if (email.trim().toLowerCase() === demoSession.user.email) {
+      if (password !== demoPassword)
+        throw new Error("Check the demo password shown below.");
+      sessionStorage.setItem("fisceye-demo", "1");
+      setDemo(true);
+      return;
+    }
     const result = await apiRequest("auth/login", {
       method: "POST",
       body: { email, password },
@@ -179,6 +192,11 @@ export function AuthProvider({ children }) {
   }
 
   async function signOut() {
+    if (demo) {
+      sessionStorage.removeItem("fisceye-demo");
+      setDemo(false);
+      return;
+    }
     if (supabase) await supabase.auth.signOut();
     setSession(null);
   }

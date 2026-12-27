@@ -1174,3 +1174,13 @@ input[type="checkbox"] {
   align-items: center;
   gap: 10px;
 }
+
+.demo-login {
+  display: grid;
+  gap: 0.35rem;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.demo-login .secondary-button {
+  margin-top: 0.4rem;
+}

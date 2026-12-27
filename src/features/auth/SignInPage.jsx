@@ -1,3 +1,4 @@
+import { demoSession, demoPassword } from "../../api/demo.js";
 import ProximityHeading from "../../components/ProximityHeading.jsx";
 import ThemeToggle from "../../components/ThemeToggle.jsx";
 import { useState } from "react";
@@ -16,14 +17,17 @@ export default function SignInPage() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function submit(event) {
+  async function submit(event, useDemo = false) {
     event.preventDefault();
     setError("");
     setNotice("");
     setBusy(true);
     try {
       if (mode === "login") {
-        await signIn(email, password);
+        await signIn(
+          useDemo ? demoSession.user.email : email,
+          useDemo ? demoPassword : password,
+        );
         navigate("/", { replace: true });
       } else {
         if (!invitationsEnabled && !companyName.trim())
@@ -68,9 +72,7 @@ export default function SignInPage() {
         <ProximityHeading as="h1">
           {mode === "login" ? "Welcome back" : "Create your account"}
         </ProximityHeading>
-        <p className="auth-intro">
-          Sign in to your FiscEye finance workspace.
-        </p>
+        <p className="auth-intro">Sign in to your FiscEye finance workspace.</p>
         {authError && (
           <div className="auth-alert" role="alert">
             {authError}
@@ -85,6 +87,21 @@ export default function SignInPage() {
           <div className="auth-notice" role="status">
             {notice}
           </div>
+        )}
+        {mode === "login" && (
+          <aside className="auth-notice demo-login">
+            <strong>Explore the read-only demo</strong>
+            <span>Email &middot; {demoSession.user.email}</span>
+            <span>Password &middot; {demoPassword}</span>
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={busy}
+              onClick={(event) => submit(event, true)}
+            >
+              Open demo workspace
+            </button>
+          </aside>
         )}
         <form onSubmit={submit} className="auth-form">
           {mode === "signup" && !invitationsEnabled && (

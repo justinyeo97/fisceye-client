@@ -17,6 +17,29 @@ afterEach(() => {
 });
 
 describe("API requests", () => {
+  it("routes demo analysis to the public endpoint without credentials", async () => {
+    const { demoSession } = await import("./demo.js");
+    const token = demoSession.access_token;
+    const filters = { period: "month", group_by: "country" };
+    const report = await client.apiRequest(
+      "reports/roi?" + new URLSearchParams(filters),
+      { token },
+    );
+    expect(report.analysis_available).toBe(true);
+    expect(JSON.parse(report.snapshot)).toHaveLength(4);
+    fetchMock.mockResolvedValue(Response.json({ data: { cached: true } }));
+    const body = { filters, snapshot: report.snapshot };
+    await client.apiRequest("reports/roi/analysis", {
+      token,
+      method: "POST",
+      body,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://api.example.com/api/v1/demo/roi/analysis");
+    expect(options.headers.has("Authorization")).toBe(false);
+    expect(JSON.parse(options.body)).toEqual(body);
+  });
   it("sends authenticated JSON requests and returns the response", async () => {
     fetchMock.mockResolvedValue(Response.json({ id: "expense-1" }));
     await expect(

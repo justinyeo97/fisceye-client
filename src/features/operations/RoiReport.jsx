@@ -321,7 +321,7 @@ export default function RoiReport({ refreshKey = 0 }) {
         report?.snapshot &&
         ["administrator", "finance", "viewer"].includes(profile?.role) && (
           <RoiAnalysis
-            key={`${user?.id}:${profile?.company?.id}:${report.snapshot}`}
+            key={`${user?.id}:${profile?.company?.id}:${report.snapshot}:${JSON.stringify(report.filters)}`}
             report={report}
             token={token}
             onRefresh={() => setReload((value) => value + 1)}
