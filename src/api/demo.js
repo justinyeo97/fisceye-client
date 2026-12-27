@@ -37,10 +37,25 @@ const countries = [
   },
 ];
 const consultants = [
-  { id: "engineering", name: "Aisha Tan", job_title: "Engineering Recruiter" },
-  { id: "finance", name: "Daniel Lim", job_title: "Finance Recruiter" },
+  {
+    id: "engineering",
+    name: "Aisha Tan",
+    job_title: "Engineering Recruiter",
+    annual_salary: 18000,
+    employment_start_date: "2025-01-01",
+  },
+  {
+    id: "finance",
+    name: "Daniel Lim",
+    job_title: "Finance Recruiter",
+    annual_salary: 36000,
+    employment_start_date: "2025-04-01",
+  },
 ].map((person, i) => ({
   ...person,
+  salary_currency: "USD",
+  salary_effective_from: person.employment_start_date,
+  country_effective_from: person.employment_start_date,
   countries: countries[i],
   country_id: countries[i].id,
   email: person.id + ".recruiter@example.com",
@@ -149,24 +164,27 @@ function roi(query) {
       consultant: person.name,
       consultant_id: person.id,
       placement_count: 0,
-      costs: 0,
+      operating_costs: 0,
+      salary_costs: 0,
       revenue: 0,
     };
     const costs = expenses.filter(
       (e) =>
         e.consultant_id === person.id && e.transaction_date.startsWith(month),
     );
-    row.costs += sum(costs, "original_amount");
+    row.operating_costs += sum(costs, "original_amount");
+    // The demo has one placement per consultant in each full sample month.
+    row.salary_costs += person.annual_salary / 12;
+    row.costs = row.operating_costs + row.salary_costs;
     row.revenue += placement.revenue_amount;
     row.placement_count++;
     groups.set(key, row);
   }
   return {
     currency: "USD",
-    salary_included: false,
+    salary_included: true,
     data: Array.from(groups.values(), (row) => ({
       ...row,
-      operating_costs: row.costs,
       profit: row.revenue - row.costs,
       roi_percent: (((row.revenue - row.costs) * 100) / row.costs).toFixed(2),
       cost_per_placement: row.costs / row.placement_count,
